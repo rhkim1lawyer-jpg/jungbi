@@ -1,0 +1,2212 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>정비사업 현장 리서처</title>
+    <link href="https://fonts.googleapis.com/css2?family=Pretendard:wght@300;400;500;600;700;800;900&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+
+        :root {
+            --bg-primary: #0a0e1a;
+            --bg-secondary: #111827;
+            --bg-card: #1a2035;
+            --bg-card-hover: #1f2847;
+            --accent-blue: #3b82f6;
+            --accent-cyan: #06b6d4;
+            --accent-emerald: #10b981;
+            --accent-amber: #f59e0b;
+            --accent-rose: #f43f5e;
+            --accent-violet: #8b5cf6;
+            --text-primary: #f1f5f9;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --border: rgba(255,255,255,0.06);
+            --border-active: rgba(59,130,246,0.4);
+            --glass: rgba(17, 24, 39, 0.7);
+        }
+
+        body {
+            font-family: 'Pretendard', -apple-system, sans-serif;
+            background: var(--bg-primary);
+            color: var(--text-primary);
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        /* ─── Background ─── */
+        body::before {
+            content: '';
+            position: fixed;
+            top: -50%; left: -50%;
+            width: 200%; height: 200%;
+            background: 
+                radial-gradient(ellipse at 20% 20%, rgba(59,130,246,0.08) 0%, transparent 50%),
+                radial-gradient(ellipse at 80% 80%, rgba(6,182,212,0.06) 0%, transparent 50%),
+                radial-gradient(ellipse at 50% 50%, rgba(139,92,246,0.04) 0%, transparent 60%);
+            z-index: 0;
+            pointer-events: none;
+        }
+
+        /* ─── Layout ─── */
+        .app { position: relative; z-index: 1; }
+
+        .header {
+            padding: 28px 40px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+            backdrop-filter: blur(20px);
+            background: rgba(10, 14, 26, 0.8);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .logo-icon {
+            width: 38px; height: 38px;
+            background: linear-gradient(135deg, var(--accent-blue), var(--accent-cyan));
+            border-radius: 10px;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 18px;
+            font-weight: 800;
+            color: white;
+            letter-spacing: -1px;
+        }
+
+        .logo-text {
+            font-size: 1.2rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+        }
+
+        .logo-text span {
+            color: var(--accent-cyan);
+        }
+
+        .header-actions {
+            display: flex; gap: 10px; align-items: center;
+        }
+
+        .btn {
+            padding: 9px 18px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-secondary);
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            display: flex; align-items: center; gap: 6px;
+        }
+
+        .btn:hover {
+            background: var(--bg-card-hover);
+            color: var(--text-primary);
+            border-color: var(--border-active);
+        }
+
+        .btn-primary {
+            background: var(--accent-blue);
+            border-color: var(--accent-blue);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #2563eb;
+            box-shadow: 0 4px 20px rgba(59,130,246,0.3);
+        }
+
+        .main { padding: 30px 40px; max-width: 1400px; margin: 0 auto; }
+
+        /* ─── Tab Navigation ─── */
+        .tabs {
+            display: flex;
+            gap: 4px;
+            background: var(--bg-secondary);
+            padding: 4px;
+            border-radius: 12px;
+            margin-bottom: 28px;
+            width: fit-content;
+        }
+
+        .tab {
+            padding: 10px 22px;
+            border-radius: 9px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-family: inherit;
+            font-size: 0.88rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .tab:hover { color: var(--text-secondary); }
+
+        .tab.active {
+            background: var(--bg-card);
+            color: var(--text-primary);
+            box-shadow: 0 2px 8px rgba(0,0,0,0.3);
+        }
+
+        /* ─── Dashboard Stats ─── */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 16px;
+            margin-bottom: 28px;
+        }
+
+        .stat-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 22px;
+            transition: all 0.25s;
+        }
+
+        .stat-card:hover {
+            border-color: var(--border-active);
+            transform: translateY(-2px);
+        }
+
+        .stat-label {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 2rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .stat-sub {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin-top: 6px;
+        }
+
+        /* ─── Chart Bar ─── */
+        .chart-section {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 26px;
+            margin-bottom: 28px;
+        }
+
+        .chart-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 20px;
+            color: var(--text-primary);
+        }
+
+        .bar-chart {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .bar-row {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            cursor: pointer;
+            padding: 4px 0;
+            transition: opacity 0.2s;
+        }
+
+        .bar-row:hover { opacity: 0.85; }
+
+        .bar-label {
+            width: 120px;
+            font-size: 0.82rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            text-align: right;
+            flex-shrink: 0;
+        }
+
+        .bar-track {
+            flex: 1;
+            height: 28px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .bar-fill {
+            height: 100%;
+            border-radius: 6px;
+            transition: width 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+            display: flex;
+            align-items: center;
+            padding-left: 10px;
+        }
+
+        .bar-count {
+            font-size: 0.75rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            color: white;
+            text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+        }
+
+        /* ─── Search & Filter ─── */
+        .search-bar {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 24px;
+            flex-wrap: wrap;
+        }
+
+        .search-input-wrapper {
+            flex: 1;
+            min-width: 280px;
+            position: relative;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            font-size: 0.9rem;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 13px 16px 13px 42px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: border-color 0.2s;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+            box-shadow: 0 0 0 3px rgba(59,130,246,0.1);
+        }
+
+        .search-input::placeholder { color: var(--text-muted); }
+
+        .filter-select {
+            padding: 13px 16px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.85rem;
+            cursor: pointer;
+            min-width: 160px;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+
+        .filter-select option { background: var(--bg-secondary); color: var(--text-primary); }
+
+        /* ─── Results Count ─── */
+        .results-info {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .results-count {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+
+        .results-count strong {
+            color: var(--accent-cyan);
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        /* ─── Project Cards Grid ─── */
+        .projects-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+            gap: 16px;
+        }
+
+        .project-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 24px;
+            cursor: pointer;
+            transition: all 0.25s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .project-card::before {
+            content: '';
+            position: absolute;
+            top: 0; left: 0;
+            width: 100%; height: 3px;
+            background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan));
+            opacity: 0;
+            transition: opacity 0.25s;
+        }
+
+        .project-card:hover {
+            border-color: var(--border-active);
+            transform: translateY(-3px);
+            box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+        }
+
+        .project-card:hover::before { opacity: 1; }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 14px;
+        }
+
+        .card-name {
+            font-size: 1.05rem;
+            font-weight: 700;
+            line-height: 1.4;
+            flex: 1;
+            margin-right: 10px;
+        }
+
+        .status-badge {
+            padding: 4px 10px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+
+        .card-location {
+            font-size: 0.82rem;
+            color: var(--text-muted);
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .card-stats {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .card-stat {
+            background: rgba(255,255,255,0.02);
+            padding: 10px 12px;
+            border-radius: 8px;
+        }
+
+        .card-stat-label {
+            font-size: 0.68rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .card-stat-value {
+            font-size: 1rem;
+            font-weight: 700;
+            font-family: 'JetBrains Mono', monospace;
+            margin-top: 2px;
+        }
+
+        /* ─── Status Colors ─── */
+        .status-안전진단 { background: rgba(167,139,250,0.15); color: #a78bfa; }
+        .status-정비계획수립 { background: rgba(129,140,248,0.15); color: #818cf8; }
+        .status-정비구역지정 { background: rgba(139,92,246,0.15); color: #a78bfa; }
+        .status-추진위원회승인 { background: rgba(96,165,250,0.15); color: #60a5fa; }
+        .status-조합설립인가 { background: rgba(59,130,246,0.15); color: #3b82f6; }
+        .status-주민대표회의구성 { background: rgba(59,130,246,0.15); color: #60a5fa; }
+        .status-사업시행인가 { background: rgba(245,158,11,0.15); color: #fbbf24; }
+        .status-관리처분인가 { background: rgba(244,63,94,0.15); color: #fb7185; }
+        .status-철거 { background: rgba(249,115,22,0.15); color: #f97316; }
+        .status-착공 { background: rgba(16,185,129,0.15); color: #34d399; }
+        .status-분양 { background: rgba(16,185,129,0.15); color: #10b981; }
+        .status-준공인가 { background: rgba(6,182,212,0.15); color: #22d3ee; }
+        .status-이전고시 { background: rgba(6,182,212,0.15); color: #06b6d4; }
+        .status-조합해산 { background: rgba(148,163,184,0.15); color: #94a3b8; }
+        .status-조합청산 { background: rgba(100,116,139,0.15); color: #64748b; }
+        .status-기타 { background: rgba(71,85,105,0.15); color: #94a3b8; }
+        .status-기타 { background: rgba(100,116,139,0.15); color: #94a3b8; }
+
+        /* ─── Detail Modal ─── */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.7);
+            backdrop-filter: blur(8px);
+            z-index: 200;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .modal-overlay.open { display: flex; }
+
+        .modal {
+            background: var(--bg-secondary);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            width: 100%;
+            max-width: 680px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            animation: modalIn 0.3s ease;
+        }
+
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.95) translateY(10px); }
+            to { opacity: 1; transform: scale(1) translateY(0); }
+        }
+
+        .modal-header {
+            padding: 28px 30px 20px;
+            border-bottom: 1px solid var(--border);
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+        }
+
+        .modal-title {
+            font-size: 1.4rem;
+            font-weight: 800;
+            letter-spacing: -0.5px;
+            line-height: 1.4;
+            flex: 1;
+        }
+
+        .modal-close {
+            width: 36px; height: 36px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg-card);
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            cursor: pointer;
+            display: flex; align-items: center; justify-content: center;
+            transition: all 0.2s;
+            flex-shrink: 0;
+            margin-left: 16px;
+        }
+
+        .modal-close:hover {
+            background: var(--accent-rose);
+            color: white;
+            border-color: var(--accent-rose);
+        }
+
+        .modal-body { padding: 26px 30px 30px; }
+
+        .detail-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .detail-item {
+            background: var(--bg-card);
+            padding: 16px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+        }
+
+        .detail-label {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 6px;
+        }
+
+        .detail-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+        }
+
+        .detail-full {
+            grid-column: 1 / -1;
+        }
+
+        .detail-note {
+            background: var(--bg-card);
+            padding: 18px;
+            border-radius: 10px;
+            border: 1px solid var(--border);
+            font-size: 0.88rem;
+            color: var(--text-secondary);
+            line-height: 1.7;
+        }
+
+        .detail-note-title {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+        }
+
+        /* ─── Admin Modal ─── */
+        .admin-form { display: flex; flex-direction: column; gap: 16px; }
+
+        .form-row {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 12px;
+        }
+
+        .form-group { display: flex; flex-direction: column; gap: 6px; }
+
+        .form-group.full { grid-column: 1 / -1; }
+
+        .form-label {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
+        }
+
+        .form-input, .form-textarea, .form-select-input {
+            padding: 11px 14px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.88rem;
+        }
+
+        .form-input:focus, .form-textarea:focus, .form-select-input:focus {
+            outline: none;
+            border-color: var(--accent-blue);
+        }
+
+        .form-textarea {
+            resize: vertical;
+            min-height: 80px;
+            line-height: 1.6;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 10px;
+        }
+
+        /* ─── Google Sheets Settings ─── */
+        .settings-panel {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 14px;
+            padding: 26px;
+            margin-bottom: 28px;
+        }
+
+        .settings-title {
+            font-size: 0.95rem;
+            font-weight: 700;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .settings-row {
+            display: flex;
+            gap: 12px;
+            align-items: flex-end;
+            flex-wrap: wrap;
+        }
+
+        .settings-row .form-group { flex: 1; min-width: 200px; }
+
+        /* ─── Empty State ─── */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+            color: var(--text-muted);
+        }
+
+        .empty-icon {
+            font-size: 3rem;
+            margin-bottom: 16px;
+            opacity: 0.4;
+        }
+
+        /* ─── Toast ─── */
+        .toast {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            padding: 14px 22px;
+            border-radius: 10px;
+            font-size: 0.88rem;
+            font-weight: 600;
+            z-index: 300;
+            animation: toastIn 0.3s ease;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.4);
+        }
+
+        .toast-success {
+            background: var(--accent-emerald);
+            color: white;
+        }
+
+        .toast-error {
+            background: var(--accent-rose);
+            color: white;
+        }
+
+        @keyframes toastIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* ─── Responsive ─── */
+        @media (max-width: 768px) {
+            .header { padding: 18px 20px; }
+            .main { padding: 20px; }
+            .stats-grid { grid-template-columns: repeat(2, 1fr); }
+            .projects-grid { grid-template-columns: 1fr; }
+            .form-row { grid-template-columns: 1fr; }
+            .detail-grid { grid-template-columns: 1fr; }
+            .tabs { overflow-x: auto; width: 100%; }
+            .search-bar { flex-direction: column; }
+            .search-input-wrapper { min-width: 100%; }
+            .modal { margin: 10px; }
+        }
+
+        /* ─── Scrollbar ─── */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
+    </style>
+</head>
+<body>
+    <div class="app">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">정</div>
+                <div class="logo-text">정비사업 <span>리서처</span></div>
+            </div>
+            <div class="header-actions">
+                <button class="btn" onclick="toggleSettings()">⚙️ 데이터 연동</button>
+                <button class="btn" onclick="document.getElementById('fileUploadInput')?.click() || toggleSettings()" id="seoulApiBtn">📂 데이터 업로드</button>
+                <button class="btn btn-primary" onclick="openAdminModal()">+ 사업장 추가</button>
+            </div>
+        </header>
+
+        <div class="main">
+            <!-- Settings Panel (hidden by default) -->
+            <div id="settingsPanel" class="settings-panel" style="display:none;">
+                <!-- 서울시 API 설정 -->
+                <div class="settings-title">🏛️ 서울시 정비사업 데이터 연동</div>
+                <div style="padding:12px 14px; background:rgba(59,130,246,0.1); border:1px solid rgba(59,130,246,0.3); border-radius:8px; margin-bottom:14px;">
+                    <div style="font-size:0.8rem; color:var(--accent-blue); font-weight:600; margin-bottom:6px;">📋 데이터 연동 방법</div>
+                    <div style="font-size:0.75rem; color:var(--text-secondary); line-height:1.7;">
+                        1. <a href="https://cleanup.seoul.go.kr/cleanup/bsnssttus/lscrMainIndx.do" target="_blank" style="color:var(--accent-cyan); text-decoration:underline;">정비사업 정보몽땅</a>에 접속 → 사업장검색 → <strong>엑셀다운로드</strong> 클릭<br>
+                        2. 다운로드 받은 파일을 아래에 업로드<br>
+                        <span style="color:var(--text-muted);">※ 서울시 OpenAPI(OA-2253)가 2025.12에 종료되어 파일 업로드 방식으로 전환되었습니다</span>
+                    </div>
+                </div>
+                <div class="settings-row" style="align-items:center;">
+                    <div class="form-group" style="flex:2;">
+                        <label class="form-label">엑셀/CSV 파일 업로드</label>
+                        <input type="file" class="form-input" id="fileUploadInput" accept=".csv,.xlsx,.xls" onchange="handleFileUpload(event)" style="padding:8px;">
+                    </div>
+                    <button class="btn btn-primary" onclick="openInfoMongttang()" style="height:42px; margin-bottom:1px; white-space:nowrap;">📋 정보몽땅 열기</button>
+                </div>
+                <p style="font-size:0.75rem; color:var(--text-muted); margin-top:8px;">
+                    💡 정보몽땅 엑셀, 사용자 직접 작성 CSV/엑셀 모두 지원합니다. (헤더 자동 인식)
+                </p>
+
+                <div style="border-top:1px solid var(--border); margin:20px 0;"></div>
+
+                <!-- Google Sheets 설정 -->
+                <div class="settings-title">🔗 Google Sheets 연동</div>
+                <div style="padding:12px 14px; background:rgba(34,197,94,0.1); border:1px solid rgba(34,197,94,0.3); border-radius:8px; margin-bottom:14px;">
+                    <div style="font-size:0.8rem; color:#22c55e; font-weight:600; margin-bottom:6px;">📋 구글 시트 연동 방법</div>
+                    <div style="font-size:0.75rem; color:var(--text-secondary); line-height:1.7;">
+                        1. 아래 템플릿 엑셀을 다운로드 → 구글 드라이브에 업로드 → 구글 시트로 열기<br>
+                        2. 조합원수, 면적, 세대수 등 <span style="color:#3b82f6;">파란색 컬럼</span>에 데이터 직접 입력<br>
+                        3. 공유설정: <strong>링크가 있는 모든 사용자 → 뷰어</strong><br>
+                        4. 시트 URL을 아래에 붙여넣기 → 연동하기
+                    </div>
+                </div>
+                <div class="settings-row">
+                    <div class="form-group" style="flex:2;">
+                        <label class="form-label">Sheet URL 또는 ID</label>
+                        <input type="text" class="form-input" id="sheetId" placeholder="구글 시트 URL을 그대로 붙여넣으세요">
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label">API Key (선택)</label>
+                        <input type="text" class="form-input" id="apiKey" placeholder="없어도 공개 시트 연동 가능">
+                    </div>
+                    <button class="btn btn-primary" onclick="connectGoogleSheets()" style="height:42px; margin-bottom:1px;">연동하기</button>
+                </div>
+                <p style="font-size:0.75rem; color:var(--text-muted); margin-top:8px;">
+                    💡 헤더는 자동 인식됩니다. 컬럼 순서가 달라도 "사업장명", "소재지", "진행단계" 등의 헤더명만 맞으면 OK
+                </p>
+            </div>
+
+            <!-- Tab Navigation -->
+            <div class="tabs">
+                <button class="tab active" onclick="switchTab('dashboard')">📊 대시보드</button>
+                <button class="tab" onclick="switchTab('list')">📋 전체 목록</button>
+            </div>
+
+            <!-- Dashboard View -->
+            <div id="dashboardView">
+                <div class="stats-grid" id="statsGrid"></div>
+                <div class="chart-section">
+                    <div class="chart-title">진행단계별 현황</div>
+                    <div class="bar-chart" id="barChart"></div>
+                </div>
+                <div class="chart-section">
+                    <div class="chart-title">자치구별 사업장 수</div>
+                    <div class="bar-chart" id="guChart"></div>
+                </div>
+            </div>
+
+            <!-- List View -->
+            <div id="listView" style="display:none;">
+                <div class="search-bar">
+                    <div class="search-input-wrapper">
+                        <span class="search-icon">🔍</span>
+                        <input type="text" class="search-input" id="searchInput" 
+                               placeholder="사업장명, 소재지, 자치구로 검색..." 
+                               oninput="filterProjects()">
+                    </div>
+                    <select class="filter-select" id="statusFilter" onchange="filterProjects()">
+                        <option value="">전체 단계</option>
+                    </select>
+                    <select class="filter-select" id="typeFilter" onchange="filterProjects()">
+                        <option value="">전체 유형</option>
+                        <option value="재개발">재개발</option>
+                        <option value="재건축">재건축</option>
+                    </select>
+                    <select class="filter-select" id="guFilter" onchange="filterProjects()">
+                        <option value="">전체 자치구</option>
+                    </select>
+                </div>
+
+                <div class="results-info" id="resultsInfo"></div>
+                <div class="projects-grid" id="projectsGrid"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Detail Modal -->
+    <div class="modal-overlay" id="detailModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title" id="modalTitle"></div>
+                <button class="modal-close" onclick="closeModal('detailModal')">✕</button>
+            </div>
+            <div class="modal-body" id="modalBody"></div>
+        </div>
+    </div>
+
+    <!-- Admin Modal -->
+    <div class="modal-overlay" id="adminModal">
+        <div class="modal">
+            <div class="modal-header">
+                <div class="modal-title" id="adminModalTitle">사업장 추가</div>
+                <button class="modal-close" onclick="closeModal('adminModal')">✕</button>
+            </div>
+            <div class="modal-body">
+                <form class="admin-form" onsubmit="saveProject(event)">
+                    <input type="hidden" id="editIndex" value="-1">
+                    <div class="form-row">
+                        <div class="form-group full">
+                            <label class="form-label">사업장명 *</label>
+                            <input type="text" class="form-input" id="formName" required placeholder="예: 대치우성1차아파트 재건축정비사업">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group full">
+                            <label class="form-label">소재지 *</label>
+                            <input type="text" class="form-input" id="formLocation" required placeholder="예: 서울특별시 강남구 대치동 943번지">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">사업유형 *</label>
+                            <select class="form-select-input" id="formType" required>
+                                <option value="재개발">재개발</option>
+                                <option value="재건축">재건축</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">진행단계 *</label>
+                            <select class="form-select-input" id="formStatus" required>
+                                <option value="구역지정">구역지정</option>
+                                <option value="조합설립">조합설립</option>
+                                <option value="사업시행인가">사업시행인가</option>
+                                <option value="관리처분">관리처분</option>
+                                <option value="착공">착공</option>
+                                <option value="준공">준공</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">조합원 수</label>
+                            <input type="number" class="form-input" id="formMembers" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">토지등소유자 수</label>
+                            <input type="number" class="form-input" id="formLandOwners" placeholder="0">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label class="form-label">사업면적 (㎡)</label>
+                            <input type="number" class="form-input" id="formArea" placeholder="0">
+                        </div>
+                        <div class="form-group">
+                            <label class="form-label">계획세대수</label>
+                            <input type="number" class="form-input" id="formHouseholds" placeholder="0">
+                        </div>
+                    </div>
+                    <div class="form-row">
+                        <div class="form-group full">
+                            <label class="form-label">비고 / 메모</label>
+                            <textarea class="form-textarea" id="formNote" placeholder="법률 이슈, 영업 메모 등 자유롭게 입력"></textarea>
+                        </div>
+                    </div>
+                    <div class="form-actions">
+                        <button type="button" class="btn" onclick="closeModal('adminModal')">취소</button>
+                        <button type="button" class="btn" onclick="deleteProject()" id="deleteBtn" style="display:none; color:var(--accent-rose);">삭제</button>
+                        <button type="submit" class="btn btn-primary" id="saveBtn">저장</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ═══════════════════════════════════════════
+        // 진행단계 공통 정의 (대시보드 + 필터 공유)
+        // ═══════════════════════════════════════════
+        const STATUS_ORDER = [
+            '안전진단', '정비계획수립', '정비구역지정', '추진위원회승인',
+            '조합설립인가', '사업시행인가', '관리처분인가',
+            '철거', '착공', '분양', '준공인가', '이전고시', '조합해산', '조합청산'
+        ];
+        const STATUS_COLORS = {
+            '안전진단': '#a78bfa',
+            '정비계획수립': '#818cf8',
+            '정비구역지정': '#8b5cf6',
+            '추진위원회승인': '#60a5fa',
+            '조합설립인가': '#3b82f6',
+            '사업시행인가': '#fbbf24',
+            '관리처분인가': '#fb7185',
+            '철거': '#f97316',
+            '착공': '#34d399',
+            '분양': '#10b981',
+            '준공인가': '#22d3ee',
+            '이전고시': '#06b6d4',
+            '조합해산': '#94a3b8',
+            '조합청산': '#64748b',
+            '기타': '#475569',
+        };
+        // ═══════════════════════════════════════════
+        let projects = [];
+        let currentTab = 'dashboard';
+        let isGoogleSheetsConnected = false;
+
+        // ═══════════════════════════════════════════
+        // 초기화
+        // ═══════════════════════════════════════════
+        function init() {
+            // 로컬 스토리지에서 저장된 데이터 불러오기
+            const saved = localStorage.getItem('allProjects');
+            projects = saved ? JSON.parse(saved) : [];
+
+            // Google Sheets 설정 복원
+            const savedSheetId = localStorage.getItem('sheetId');
+            const savedApiKey = localStorage.getItem('apiKey');
+            if (savedSheetId) document.getElementById('sheetId').value = savedSheetId;
+            if (savedApiKey) document.getElementById('apiKey').value = savedApiKey;
+
+            populateFilters();
+            renderDashboard();
+            renderList();
+        }
+
+        // ═══════════════════════════════════════════
+        // 탭 전환
+        // ═══════════════════════════════════════════
+        function switchTab(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+            event.target.classList.add('active');
+
+            document.getElementById('dashboardView').style.display = tab === 'dashboard' ? '' : 'none';
+            document.getElementById('listView').style.display = tab === 'list' ? '' : 'none';
+        }
+
+        // ═══════════════════════════════════════════
+        // 대시보드 렌더링
+        // ═══════════════════════════════════════════
+        function renderDashboard() {
+            const total = projects.length;
+            const totalMembers = projects.reduce((s, p) => s + (p.members || 0), 0);
+            const totalHouseholds = projects.reduce((s, p) => s + (p.households || 0), 0);
+            const redevelop = projects.filter(p => p.type === '재개발').length;
+            const rebuild = projects.filter(p => p.type === '재건축').length;
+
+            document.getElementById('statsGrid').innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-label">전체 사업장</div>
+                    <div class="stat-value" style="color:var(--accent-blue)">${total}</div>
+                    <div class="stat-sub">재개발 ${redevelop} · 재건축 ${rebuild}</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">총 조합원</div>
+                    <div class="stat-value" style="color:var(--accent-cyan)">${totalMembers.toLocaleString()}</div>
+                    <div class="stat-sub">평균 ${total ? Math.round(totalMembers / total).toLocaleString() : 0}명/사업장</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">총 계획세대</div>
+                    <div class="stat-value" style="color:var(--accent-emerald)">${totalHouseholds.toLocaleString()}</div>
+                    <div class="stat-sub">평균 ${total ? Math.round(totalHouseholds / total).toLocaleString() : 0}세대/사업장</div>
+                </div>
+                <div class="stat-card">
+                    <div class="stat-label">착공·준공 비율</div>
+                    <div class="stat-value" style="color:var(--accent-amber)">${total ? Math.round(projects.filter(p => p.status === '착공' || p.status === '준공').length / total * 100) : 0}%</div>
+                    <div class="stat-sub">${projects.filter(p => p.status === '착공' || p.status === '준공').length}개 사업장</div>
+                </div>
+            `;
+
+            // 진행단계별 차트 (전역 STATUS_ORDER 사용)
+            const statusOrder = [...STATUS_ORDER];
+
+            const statusCounts = {};
+            statusOrder.forEach(s => statusCounts[s] = 0);
+            // 14개 외 기타 단계도 수집
+            projects.forEach(p => {
+                const st = p.status || '기타';
+                if (statusCounts[st] !== undefined) {
+                    statusCounts[st]++;
+                } else {
+                    statusCounts[st] = (statusCounts[st] || 0) + 1;
+                }
+            });
+            // 기타 단계가 있으면 statusOrder에 추가
+            Object.keys(statusCounts).forEach(s => {
+                if (!statusOrder.includes(s) && statusCounts[s] > 0) statusOrder.push(s);
+            });
+
+            const maxCount = Math.max(...Object.values(statusCounts), 1);
+
+            document.getElementById('barChart').innerHTML = statusOrder.map(status => {
+                const count = statusCounts[status];
+                const pct = (count / maxCount) * 100;
+                return `
+                    <div class="bar-row" onclick="filterByStatus('${status}')">
+                        <div class="bar-label">${status}</div>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width:${pct}%; background:${STATUS_COLORS[status] || '#475569'};">
+                                ${count > 0 ? `<span class="bar-count">${count}건</span>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            // 자치구별 차트
+            const guCounts = {};
+            projects.forEach(p => {
+                const match = p.location.match(/서울특별시\s+(\S+구)/);
+                if (match) {
+                    guCounts[match[1]] = (guCounts[match[1]] || 0) + 1;
+                }
+            });
+
+            const guSorted = Object.entries(guCounts).sort((a, b) => b[1] - a[1]);
+            const maxGu = guSorted.length ? guSorted[0][1] : 1;
+
+            document.getElementById('guChart').innerHTML = guSorted.map(([gu, count]) => {
+                const pct = (count / maxGu) * 100;
+                return `
+                    <div class="bar-row" onclick="filterByGu('${gu}')">
+                        <div class="bar-label">${gu}</div>
+                        <div class="bar-track">
+                            <div class="bar-fill" style="width:${pct}%; background: linear-gradient(90deg, var(--accent-blue), var(--accent-cyan));">
+                                <span class="bar-count">${count}건</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        // ═══════════════════════════════════════════
+        // 필터 옵션 채우기
+        // ═══════════════════════════════════════════
+        function populateFilters() {
+            // 전역 STATUS_ORDER 기준으로 정렬
+            const statuses = [...new Set(projects.map(p => p.status))].sort((a, b) => {
+                const ia = STATUS_ORDER.indexOf(a);
+                const ib = STATUS_ORDER.indexOf(b);
+                if (ia === -1 && ib === -1) return a.localeCompare(b);
+                if (ia === -1) return 1;
+                if (ib === -1) return -1;
+                return ia - ib;
+            });
+            const statusFilter = document.getElementById('statusFilter');
+            statusFilter.innerHTML = '<option value="">전체 단계</option>' +
+                statuses.map(s => `<option value="${s}">${s}</option>`).join('');
+
+            const gus = [...new Set(projects.map(p => {
+                const m = p.location.match(/서울특별시\s+(\S+구)/);
+                return m ? m[1] : null;
+            }).filter(Boolean))].sort();
+
+            const guFilter = document.getElementById('guFilter');
+            guFilter.innerHTML = '<option value="">전체 자치구</option>' +
+                gus.map(g => `<option value="${g}">${g}</option>`).join('');
+        }
+
+        // ═══════════════════════════════════════════
+        // 목록 렌더링
+        // ═══════════════════════════════════════════
+        function renderList(filtered = null) {
+            const data = (filtered || projects).slice().sort((a, b) => {
+                return naturalCompare(a.name || '', b.name || '');
+            });
+
+        // 자연 정렬: "목동1단지" < "목동2단지" < "목동10단지"
+        function naturalCompare(a, b) {
+            const re = /(\d+)|(\D+)/g;
+            const partsA = a.match(re) || [];
+            const partsB = b.match(re) || [];
+            const len = Math.max(partsA.length, partsB.length);
+            for (let i = 0; i < len; i++) {
+                const pa = partsA[i] || '';
+                const pb = partsB[i] || '';
+                const na = parseInt(pa);
+                const nb = parseInt(pb);
+                if (!isNaN(na) && !isNaN(nb)) {
+                    if (na !== nb) return na - nb;
+                } else {
+                    const cmp = pa.localeCompare(pb, 'ko');
+                    if (cmp !== 0) return cmp;
+                }
+            }
+            return 0;
+        }
+            const grid = document.getElementById('projectsGrid');
+            const info = document.getElementById('resultsInfo');
+
+            info.innerHTML = `<div class="results-count">총 <strong>${data.length}</strong>개 사업장</div>`;
+
+            if (data.length === 0) {
+                grid.innerHTML = `
+                    <div class="empty-state" style="grid-column:1/-1;">
+                        <div class="empty-icon">🔍</div>
+                        <p>검색 결과가 없습니다</p>
+                    </div>
+                `;
+                return;
+            }
+
+            grid.innerHTML = data.map((p, i) => {
+                const statusClass = getStatusClass(p.status);
+                const idx = projects.indexOf(p);
+                return `
+                    <div class="project-card">
+                        <div onclick="openDetailWithNews(${idx})" style="cursor:pointer;">
+                            <div class="card-header">
+                                <div class="card-name">${p.name}</div>
+                                <span class="status-badge ${statusClass}">${p.status}</span>
+                            </div>
+                            <div class="card-location">📍 ${p.location}</div>
+                            <div class="card-stats">
+                                <div class="card-stat">
+                                    <div class="card-stat-label">유형</div>
+                                    <div class="card-stat-value">${p.type}</div>
+                                </div>
+                                <div class="card-stat">
+                                    <div class="card-stat-label">조합원</div>
+                                    <div class="card-stat-value">${p.members ? p.members.toLocaleString() + '명' : '-'}</div>
+                                </div>
+                                <div class="card-stat">
+                                    <div class="card-stat-label">계획세대</div>
+                                    <div class="card-stat-value">${p.households ? p.households.toLocaleString() : '-'}</div>
+                                </div>
+                                <div class="card-stat">
+                                    <div class="card-stat-label">사업면적</div>
+                                    <div class="card-stat-value">${p.area ? p.area.toLocaleString() + '㎡' : '-'}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div style="display:flex; gap:6px; margin-top:10px; padding-top:10px; border-top:1px solid var(--border);">
+                            <a href="https://search.naver.com/search.naver?where=news&query=${encodeURIComponent(p.name)}" target="_blank" onclick="event.stopPropagation();" style="flex:1; text-align:center; padding:7px 0; background:rgba(30,200,100,0.12); color:#1ec864; border-radius:6px; font-size:0.75rem; font-weight:600; text-decoration:none;">N 뉴스</a>
+                            <a href="https://www.google.com/search?q=${encodeURIComponent(p.name)}&tbm=nws" target="_blank" onclick="event.stopPropagation();" style="flex:1; text-align:center; padding:7px 0; background:rgba(66,133,244,0.12); color:#4285f4; border-radius:6px; font-size:0.75rem; font-weight:600; text-decoration:none;">G 뉴스</a>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function getStatusClass(status) {
+            const s = (status || '').replace(/\s/g, '');
+            return `status-${s}`;
+        }
+
+        // ═══════════════════════════════════════════
+        // 검색 & 필터
+        // ═══════════════════════════════════════════
+        function filterProjects() {
+            const query = document.getElementById('searchInput').value.trim().toLowerCase();
+            const statusVal = document.getElementById('statusFilter').value;
+            const typeVal = document.getElementById('typeFilter').value;
+            const guVal = document.getElementById('guFilter').value;
+
+            const filtered = projects.filter(p => {
+                const matchSearch = !query || 
+                    p.name.toLowerCase().includes(query) || 
+                    p.location.toLowerCase().includes(query);
+                const matchStatus = !statusVal || p.status === statusVal;
+                const matchType = !typeVal || p.type === typeVal;
+                const matchGu = !guVal || p.location.includes(guVal);
+                return matchSearch && matchStatus && matchType && matchGu;
+            });
+
+            renderList(filtered);
+        }
+
+        // 대시보드 차트에서 클릭 시 필터링
+        function filterByStatus(status) {
+            switchTabTo('list');
+            document.getElementById('statusFilter').value = status;
+            filterProjects();
+        }
+
+        function filterByGu(gu) {
+            switchTabTo('list');
+            document.getElementById('guFilter').value = gu;
+            filterProjects();
+        }
+
+        function switchTabTo(tab) {
+            currentTab = tab;
+            document.querySelectorAll('.tab').forEach(t => {
+                t.classList.toggle('active', t.textContent.includes(tab === 'dashboard' ? '대시보드' : '전체 목록'));
+            });
+            document.getElementById('dashboardView').style.display = tab === 'dashboard' ? '' : 'none';
+            document.getElementById('listView').style.display = tab === 'list' ? '' : 'none';
+        }
+
+        // ═══════════════════════════════════════════
+        // 상세 모달
+        // ═══════════════════════════════════════════
+        function openDetail(index) {
+            const p = projects[index];
+            const statusClass = getStatusClass(p.status);
+
+            document.getElementById('modalTitle').innerHTML = `
+                ${p.name}
+                <span class="status-badge ${statusClass}" style="margin-left:10px; font-size:0.75rem; vertical-align:middle;">${p.status}</span>
+            `;
+
+            const consentRate = p.landOwners && p.members ? Math.round(p.members / p.landOwners * 100) : null;
+
+            document.getElementById('modalBody').innerHTML = `
+                <div class="detail-grid">
+                    <div class="detail-item detail-full">
+                        <div class="detail-label">소재지</div>
+                        <div class="detail-value" style="font-size:0.95rem;">${p.location}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">사업유형</div>
+                        <div class="detail-value">${p.type}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">진행단계</div>
+                        <div class="detail-value">${p.status}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">조합원 수</div>
+                        <div class="detail-value">${p.members ? p.members.toLocaleString() + '명' : '-'}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">토지등소유자 수</div>
+                        <div class="detail-value">${p.landOwners ? p.landOwners.toLocaleString() + '명' : '-'}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">사업면적</div>
+                        <div class="detail-value">${p.area ? p.area.toLocaleString() + '㎡' : '-'}</div>
+                    </div>
+                    <div class="detail-item">
+                        <div class="detail-label">계획세대수</div>
+                        <div class="detail-value">${p.households ? p.households.toLocaleString() + '세대' : '-'}</div>
+                    </div>
+                    ${consentRate !== null ? `
+                    <div class="detail-item detail-full">
+                        <div class="detail-label">동의율 (조합원/토지등소유자)</div>
+                        <div style="margin-top:8px;">
+                            <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                                <span style="font-size:0.85rem; font-weight:700; color:${consentRate >= 75 ? 'var(--accent-emerald)' : consentRate >= 50 ? 'var(--accent-amber)' : 'var(--accent-rose)'};">${consentRate}%</span>
+                                <span style="font-size:0.75rem; color:var(--text-muted);">미동의 ${p.landOwners - p.members}명 (${100 - consentRate}%)</span>
+                            </div>
+                            <div style="height:8px; background:rgba(255,255,255,0.05); border-radius:4px; overflow:hidden;">
+                                <div style="height:100%; width:${consentRate}%; background:${consentRate >= 75 ? 'var(--accent-emerald)' : consentRate >= 50 ? 'var(--accent-amber)' : 'var(--accent-rose)'}; border-radius:4px; transition:width 0.5s;"></div>
+                            </div>
+                        </div>
+                    </div>` : ''}
+                </div>
+                ${p.note ? `
+                <div class="detail-note">
+                    <div class="detail-note-title">📝 메모 / 법률 이슈</div>
+                    ${p.note}
+                </div>` : ''}
+
+                <!-- 관련 뉴스 섹션 -->
+                <div style="margin-top:20px;">
+                    <div class="detail-note-title" style="margin-bottom:12px;">📰 관련 뉴스 · 기사</div>
+                    <div id="newsSection">
+                        <div style="text-align:center; padding:20px; color:var(--text-muted);">
+                            <div class="spinner" style="width:24px;height:24px;border-width:3px;margin:0 auto 10px;"></div>
+                            뉴스를 검색하고 있습니다...
+                        </div>
+                    </div>
+                </div>
+
+                <div style="margin-top:20px; display:flex; gap:10px;">
+                    <button class="btn" onclick="editProject(${index})" style="flex:1;">✏️ 수정</button>
+                    <button class="btn" onclick="searchNewsExternal('${p.name.replace(/'/g, "\\'")}', '${(p.location.match(/서울특별시\s+(\S+구)/) || ['',''])[1]}')" style="flex:1;">🔍 네이버 뉴스 검색</button>
+                </div>
+            `;
+
+            document.getElementById('detailModal').classList.add('open');
+        }
+
+        // ═══════════════════════════════════════════
+        // 관리자 모드: 추가/수정/삭제
+        // ═══════════════════════════════════════════
+        function openAdminModal() {
+            document.getElementById('editIndex').value = -1;
+            document.getElementById('adminModalTitle').textContent = '사업장 추가';
+            document.getElementById('deleteBtn').style.display = 'none';
+            document.getElementById('saveBtn').textContent = '저장';
+
+            // 폼 초기화
+            ['formName', 'formLocation', 'formMembers', 'formLandOwners', 'formArea', 'formHouseholds', 'formNote'].forEach(id => {
+                document.getElementById(id).value = '';
+            });
+            document.getElementById('formType').value = '재개발';
+            document.getElementById('formStatus').value = '구역지정';
+
+            document.getElementById('adminModal').classList.add('open');
+        }
+
+        function editProject(index) {
+            closeModal('detailModal');
+            const p = projects[index];
+
+            document.getElementById('editIndex').value = index;
+            document.getElementById('adminModalTitle').textContent = '사업장 수정';
+            document.getElementById('deleteBtn').style.display = '';
+            document.getElementById('saveBtn').textContent = '수정 저장';
+
+            document.getElementById('formName').value = p.name || '';
+            document.getElementById('formLocation').value = p.location || '';
+            document.getElementById('formType').value = p.type || '재개발';
+            document.getElementById('formStatus').value = p.status || '구역지정';
+            document.getElementById('formMembers').value = p.members || '';
+            document.getElementById('formLandOwners').value = p.landOwners || '';
+            document.getElementById('formArea').value = p.area || '';
+            document.getElementById('formHouseholds').value = p.households || '';
+            document.getElementById('formNote').value = p.note || '';
+
+            document.getElementById('adminModal').classList.add('open');
+        }
+
+        function saveProject(e) {
+            e.preventDefault();
+            const index = parseInt(document.getElementById('editIndex').value);
+
+            const data = {
+                name: document.getElementById('formName').value.trim(),
+                location: document.getElementById('formLocation').value.trim(),
+                type: document.getElementById('formType').value,
+                status: document.getElementById('formStatus').value,
+                members: parseInt(document.getElementById('formMembers').value) || 0,
+                landOwners: parseInt(document.getElementById('formLandOwners').value) || 0,
+                area: parseInt(document.getElementById('formArea').value) || 0,
+                households: parseInt(document.getElementById('formHouseholds').value) || 0,
+                note: document.getElementById('formNote').value.trim(),
+            };
+
+            if (index >= 0) {
+                projects[index] = data;
+                showToast('사업장이 수정되었습니다');
+            } else {
+                projects.push(data);
+                showToast('새 사업장이 추가되었습니다');
+            }
+
+            saveCustomData();
+            closeModal('adminModal');
+            populateFilters();
+            renderDashboard();
+            renderList();
+        }
+
+        function deleteProject() {
+            const index = parseInt(document.getElementById('editIndex').value);
+            if (index < 0) return;
+
+            if (!confirm(`"${projects[index].name}"을(를) 삭제하시겠습니까?`)) return;
+
+            projects.splice(index, 1);
+            saveCustomData();
+            closeModal('adminModal');
+            populateFilters();
+            renderDashboard();
+            renderList();
+            showToast('사업장이 삭제되었습니다');
+        }
+
+        function saveCustomData() {
+            // 샘플 데이터와 비교하여 사용자 추가/수정 데이터만 별도 저장
+            // (간단하게 전체를 저장)
+            localStorage.setItem('allProjects', JSON.stringify(projects));
+        }
+
+        // ═══════════════════════════════════════════
+        // Google Sheets 연동
+        // ═══════════════════════════════════════════
+        function toggleSettings() {
+            const panel = document.getElementById('settingsPanel');
+            panel.style.display = panel.style.display === 'none' ? '' : 'none';
+        }
+
+        async function connectGoogleSheets() {
+            const sheetId = document.getElementById('sheetId').value.trim();
+            const apiKey = document.getElementById('apiKey').value.trim();
+
+            if (!sheetId) {
+                showToast('Sheet ID를 입력해주세요', 'error');
+                return;
+            }
+
+            // Sheet ID에서 URL을 잘못 붙여넣은 경우 자동 추출
+            let cleanId = sheetId;
+            let gid = null;
+            const urlMatch = sheetId.match(/\/d\/([a-zA-Z0-9_-]+)/);
+            if (urlMatch) cleanId = urlMatch[1];
+            // gid 추출
+            const gidMatch = sheetId.match(/gid=(\d+)/);
+            if (gidMatch) gid = gidMatch[1];
+            
+            document.getElementById('sheetId').value = cleanId;
+            localStorage.setItem('sheetId', cleanId);
+            if (gid) localStorage.setItem('sheetGid', gid);
+            if (apiKey) localStorage.setItem('apiKey', apiKey);
+
+            showToast('연결 시도 중...', 'success');
+
+            try {
+                const data = await loadFromGoogleSheets(cleanId, apiKey, gid);
+                if (data.length > 0) {
+                    // 기존 외부 데이터(파일업로드 + 구글시트) 모두 교체 → 중복 방지
+                    projects = projects.filter(p => p.source !== 'google_sheets' && p.source !== 'file_upload' && p.source !== 'seoul_api');
+                    const gsData = data.map(d => ({ ...d, source: 'google_sheets' }));
+                    projects = [...projects, ...gsData];
+                    
+                    isGoogleSheetsConnected = true;
+                    localStorage.setItem('allProjects', JSON.stringify(projects));
+                    populateFilters();
+                    renderDashboard();
+                    renderList();
+                    showToast(`Google Sheets 연동 완료! ${data.length}개 데이터 로드`);
+                } else {
+                    showToast('시트에 데이터가 없습니다. 헤더 행 아래에 데이터를 입력해주세요.', 'error');
+                }
+            } catch (err) {
+                console.error('연결 오류:', err);
+                showToast('연결 실패: ' + err.message, 'error');
+            }
+        }
+
+        async function loadFromGoogleSheets(sheetId, apiKey, gid) {
+            // 방법 1: API Key가 있으면 공식 API 사용
+            if (apiKey) {
+                return await loadViaAPI(sheetId, apiKey);
+            }
+            
+            // 방법 2: CSV 방식 (가장 안정적)
+            try {
+                const csvData = await loadViaCSV(sheetId, gid);
+                if (csvData.length > 0) return csvData;
+            } catch (e) {
+                console.log('CSV 방식 실패, gviz 방식 시도:', e.message);
+            }
+
+            // 방법 3: gviz JSON 방식 (대체)
+            try {
+                return await loadViaGviz(sheetId, gid);
+            } catch (e) {
+                console.log('gviz 방식도 실패:', e.message);
+            }
+
+            throw new Error('모든 연결 방식 실패. 공유 설정을 확인하세요: 공유 → 링크가 있는 모든 사용자 → 뷰어');
+        }
+
+        // CSV 방식 (가장 안정적)
+        async function loadViaCSV(sheetId, gid) {
+            let baseUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/export?format=csv`;
+            if (gid) baseUrl += `&gid=${gid}`;
+            
+            // 직접 접근 먼저 시도, 실패 시 CORS 프록시 경유
+            const urls = [
+                baseUrl,
+                `https://corsproxy.io/?${encodeURIComponent(baseUrl)}`,
+                `https://api.allorigins.win/raw?url=${encodeURIComponent(baseUrl)}`,
+            ];
+
+            let lastError = null;
+            for (const url of urls) {
+                try {
+                    console.log('CSV 시도:', url.substring(0, 80) + '...');
+                    const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+                    if (!response.ok) { lastError = new Error(`HTTP ${response.status}`); continue; }
+                    
+                    const text = await response.text();
+                    if (!text || text.length < 10) { lastError = new Error('빈 데이터'); continue; }
+                    // HTML이 반환된 경우 (로그인 페이지 등)
+                    if (text.trim().startsWith('<!') || text.trim().startsWith('<html')) { lastError = new Error('HTML 반환됨 (공유 설정 확인)'); continue; }
+
+                    const rows = parseCSV(text);
+                    if (rows.length < 2) { lastError = new Error('데이터 행이 없습니다'); continue; }
+
+                    const headerLabels = rows[0].map(h => h.trim());
+                    const hMap = buildHeaderMap(headerLabels);
+                    console.log('CSV 헤더:', headerLabels, '매핑:', hMap);
+
+                    const result = [];
+                    for (let i = 1; i < rows.length; i++) {
+                        const r = rows[i];
+                        if (!r || !r[hMap.name]?.trim()) continue;
+                        result.push({
+                            name: r[hMap.name]?.trim() || '',
+                            location: hMap.location !== -1 ? (r[hMap.location]?.trim() || '') : '',
+                            type: hMap.type !== -1 ? String(r[hMap.type]?.trim() || '재개발') : '재개발',
+                            status: hMap.status !== -1 ? mapSeoulStatus(String(r[hMap.status]?.trim() || '')) : '기타',
+                            members: hMap.members !== -1 ? parseInt(String(r[hMap.members] || '').replace(/[^0-9]/g, '')) || 0 : 0,
+                            landOwners: hMap.landOwners !== -1 ? parseInt(String(r[hMap.landOwners] || '').replace(/[^0-9]/g, '')) || 0 : 0,
+                            area: hMap.area !== -1 ? parseFloat(String(r[hMap.area] || '').replace(/[^0-9.]/g, '')) || 0 : 0,
+                            households: hMap.households !== -1 ? parseInt(String(r[hMap.households] || '').replace(/[^0-9]/g, '')) || 0 : 0,
+                            note: hMap.note !== -1 ? String(r[hMap.note]?.trim() || '') : '',
+                        });
+                    }
+                    console.log(`CSV 로드 성공: ${result.length}건`);
+                    return result;
+                } catch (e) {
+                    lastError = e;
+                    console.log('CSV 방식 실패:', e.message);
+                    continue;
+                }
+            }
+            throw lastError || new Error('CSV 로드 실패');
+        }
+
+        // CSV 파싱 (쉼표, 따옴표 처리)
+        function parseCSV(text) {
+            const rows = [];
+            let current = [];
+            let field = '';
+            let inQuotes = false;
+
+            for (let i = 0; i < text.length; i++) {
+                const ch = text[i];
+                const next = text[i + 1];
+
+                if (inQuotes) {
+                    if (ch === '"' && next === '"') {
+                        field += '"';
+                        i++;
+                    } else if (ch === '"') {
+                        inQuotes = false;
+                    } else {
+                        field += ch;
+                    }
+                } else {
+                    if (ch === '"') {
+                        inQuotes = true;
+                    } else if (ch === ',') {
+                        current.push(field);
+                        field = '';
+                    } else if (ch === '\n' || (ch === '\r' && next === '\n')) {
+                        current.push(field);
+                        field = '';
+                        if (current.some(c => c.trim())) rows.push(current);
+                        current = [];
+                        if (ch === '\r') i++;
+                    } else {
+                        field += ch;
+                    }
+                }
+            }
+            // 마지막 행
+            current.push(field);
+            if (current.some(c => c.trim())) rows.push(current);
+
+            return rows;
+        }
+
+        // gviz JSON 방식
+        async function loadViaGviz(sheetId, gid) {
+            let baseUrl = `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?tqx=out:json`;
+            if (gid) baseUrl += `&gid=${gid}`;
+            
+            const urls = [
+                baseUrl,
+                `https://corsproxy.io/?${encodeURIComponent(baseUrl)}`,
+                `https://api.allorigins.win/raw?url=${encodeURIComponent(baseUrl)}`,
+            ];
+
+            let lastError = null;
+            for (const url of urls) {
+                try {
+                    console.log('gviz 시도:', url.substring(0, 80) + '...');
+                    const response = await fetch(url, { signal: AbortSignal.timeout(15000) });
+                    if (!response.ok) { lastError = new Error(`HTTP ${response.status}`); continue; }
+
+                    const text = await response.text();
+                    const jsonMatch = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);?\s*$/);
+                    if (!jsonMatch) { lastError = new Error('gviz 응답 파싱 실패'); continue; }
+
+                    const data = JSON.parse(jsonMatch[1]);
+                    const cols = data.table?.cols || [];
+                    const rows = data.table?.rows || [];
+                    
+                    const headerLabels = cols.map(c => (c.label || '').trim());
+                    const hMap = buildHeaderMap(headerLabels);
+                    console.log('gviz 헤더:', headerLabels, '매핑:', hMap);
+
+                    const result = [];
+                    for (const row of rows) {
+                        const c = row.c;
+                        if (!c || !c[hMap.name]?.v) continue;
+                        result.push({
+                            name: String(c[hMap.name]?.v || ''),
+                            location: hMap.location !== -1 ? String(c[hMap.location]?.v || '') : '',
+                            type: hMap.type !== -1 ? String(c[hMap.type]?.v || '재개발') : '재개발',
+                            status: hMap.status !== -1 ? mapSeoulStatus(String(c[hMap.status]?.v || '')) : '기타',
+                            members: hMap.members !== -1 ? parseInt(String(c[hMap.members]?.v || '').replace(/[^0-9]/g, '')) || 0 : 0,
+                            landOwners: hMap.landOwners !== -1 ? parseInt(String(c[hMap.landOwners]?.v || '').replace(/[^0-9]/g, '')) || 0 : 0,
+                            area: hMap.area !== -1 ? parseFloat(String(c[hMap.area]?.v || '').replace(/[^0-9.]/g, '')) || 0 : 0,
+                            households: hMap.households !== -1 ? parseInt(String(c[hMap.households]?.v || '').replace(/[^0-9]/g, '')) || 0 : 0,
+                            note: hMap.note !== -1 ? String(c[hMap.note]?.v || '') : '',
+                        });
+                    }
+                    console.log(`gviz 로드 성공: ${result.length}건`);
+                    return result;
+                } catch (e) {
+                    lastError = e;
+                    console.log('gviz 방식 실패:', e.message);
+                    continue;
+                }
+            }
+            throw lastError || new Error('gviz 로드 실패');
+        }
+
+        // Google Sheets API 방식
+        async function loadViaAPI(sheetId, apiKey) {
+            const metaUrl = `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}?key=${apiKey}&fields=sheets.properties.title`;
+            const metaRes = await fetch(metaUrl);
+            if (!metaRes.ok) throw new Error('API 접근 실패. API Key를 확인하세요.');
+            
+            const meta = await metaRes.json();
+            const sheetName = meta.sheets?.[0]?.properties?.title || 'Sheet1';
+
+            const url = `https://sheets.googleapis.com/v4/spreadsheets/${sheetId}/values/${encodeURIComponent(sheetName)}?key=${apiKey}`;
+            const response = await fetch(url);
+            if (!response.ok) throw new Error('데이터 조회 실패');
+
+            const data = await response.json();
+            const rows = data.values || [];
+            if (rows.length < 2) return [];
+
+            // 헤더 자동 인식
+            const headerLabels = rows[0].map(h => String(h || '').trim());
+            const hMap = buildHeaderMap(headerLabels);
+            console.log('API 헤더:', headerLabels, '매핑:', hMap);
+
+            const result = [];
+            for (let i = 1; i < rows.length; i++) {
+                const r = rows[i];
+                if (!r || !r[hMap.name]) continue;
+                result.push({
+                    name: r[hMap.name] || '',
+                    location: r[hMap.location] || '',
+                    type: hMap.type !== -1 ? String(r[hMap.type] || '재개발') : '재개발',
+                    status: hMap.status !== -1 ? mapSeoulStatus(String(r[hMap.status] || '')) : '기타',
+                    members: hMap.members !== -1 ? parseInt(String(r[hMap.members] || '').replace(/[^0-9]/g, '')) || 0 : 0,
+                    landOwners: hMap.landOwners !== -1 ? parseInt(String(r[hMap.landOwners] || '').replace(/[^0-9]/g, '')) || 0 : 0,
+                    area: hMap.area !== -1 ? parseFloat(String(r[hMap.area] || '').replace(/[^0-9.]/g, '')) || 0 : 0,
+                    households: hMap.households !== -1 ? parseInt(String(r[hMap.households] || '').replace(/[^0-9]/g, '')) || 0 : 0,
+                    note: hMap.note !== -1 ? String(r[hMap.note] || '') : '',
+                });
+            }
+            return result;
+        }
+
+        // ── 헤더 자동 매핑 (구글시트/CSV 공통) ──
+        function buildHeaderMap(headers) {
+            const map = { name: 0, location: 1, type: -1, status: -1, members: -1, landOwners: -1, area: -1, households: -1, note: -1 };
+            headers.forEach((h, i) => {
+                const k = h.replace(/\s/g, '');
+                if (k === '사업장명' || k === '사업명' || k === '구역명') map.name = i;
+                if (k === '소재지' || k === '주소' || k === '대표지번' || k === '위치') map.location = i;
+                if (k === '사업유형' || k === '사업구분' || k === '유형') map.type = i;
+                if (k === '진행단계' || k === '사업진행단계' || k === '단계') map.status = i;
+                if (k.includes('조합원')) map.members = i;
+                if (k.includes('토지등소유자') || k === '소유자수') map.landOwners = i;
+                if (k.includes('사업면적') || k === '면적' || k.includes('면적(')) map.area = i;
+                if (k.includes('세대') || k.includes('계획세대')) map.households = i;
+                if (k === '비고' || k === '메모' || k === '노트') map.note = i;
+            });
+            return map;
+        }
+
+        // ═══════════════════════════════════════════
+        // 서울시 정비사업 데이터 연동 (v4)
+        // ═══════════════════════════════════════════
+        // ⚠️ 서울시 열린데이터광장의 정비사업 OpenAPI(OA-2253, OA-2254)는
+        //    2025.12에 모두 종료됨. 대안:
+        //    1) 정비사업 정보몽땅 사이트에서 엑셀 다운로드 → 여기에 업로드
+        //    2) 직접 CSV/엑셀 파일 업로드
+        // ═══════════════════════════════════════════
+        
+        let seoulApiData = [];
+        let apiDebugLog = [];
+
+        // ── 서울시 정보몽땅 엑셀 파일 업로드 처리 ──
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const fileName = file.name.toLowerCase();
+            showToast('파일을 분석하는 중...');
+
+            if (fileName.endsWith('.csv')) {
+                readCSVFile(file);
+            } else if (fileName.endsWith('.xlsx') || fileName.endsWith('.xls')) {
+                readExcelFile(file);
+            } else {
+                showToast('CSV 또는 엑셀(.xlsx) 파일만 지원합니다', 'error');
+            }
+        }
+
+        // CSV 파일 읽기
+        function readCSVFile(file) {
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const text = e.target.result;
+                    const rows = parseCSV(text);
+                    if (rows.length < 2) {
+                        showToast('데이터가 없습니다', 'error');
+                        return;
+                    }
+                    const headers = rows[0].map(h => h.trim());
+                    const data = convertUploadedData(headers, rows.slice(1));
+                    applyUploadedData(data, file.name);
+                } catch (err) {
+                    console.error('CSV 파싱 오류:', err);
+                    showToast('CSV 파일 파싱 실패: ' + err.message, 'error');
+                }
+            };
+            reader.readAsText(file, 'UTF-8');
+        }
+
+        // 엑셀 파일 읽기 (SheetJS 활용)
+        async function readExcelFile(file) {
+            // SheetJS 라이브러리 동적 로드
+            if (!window.XLSX) {
+                try {
+                    await loadScript('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');
+                } catch (err) {
+                    showToast('엑셀 라이브러리 로드 실패. CSV 파일로 변환 후 업로드해주세요.', 'error');
+                    return;
+                }
+            }
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    const sheetName = workbook.SheetNames[0];
+                    const sheet = workbook.Sheets[sheetName];
+                    const jsonData = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+
+                    if (jsonData.length < 2) {
+                        showToast('데이터가 없습니다', 'error');
+                        return;
+                    }
+
+                    // 빈 행 건너뛰고 실제 헤더 찾기
+                    let headerRowIdx = 0;
+                    for (let i = 0; i < Math.min(5, jsonData.length); i++) {
+                        const row = jsonData[i];
+                        const nonEmpty = row.filter(c => c !== null && c !== undefined && String(c).trim() !== '').length;
+                        if (nonEmpty >= 3) {
+                            // 숫자만 있는 행(데이터행)인지, 텍스트 헤더행인지 판별
+                            const hasText = row.some(c => typeof c === 'string' && c.trim().length > 1 && isNaN(Number(c)));
+                            if (hasText) {
+                                headerRowIdx = i;
+                                break;
+                            }
+                        }
+                    }
+
+                    const headers = jsonData[headerRowIdx].map(h => String(h || '').trim());
+                    const dataRows = jsonData.slice(headerRowIdx + 1);
+                    
+                    console.log('엑셀 헤더 행 인덱스:', headerRowIdx);
+                    console.log('엑셀 헤더:', headers);
+                    console.log('데이터 행 수:', dataRows.length);
+                    console.log('샘플 데이터:', dataRows[0]);
+
+                    const converted = convertUploadedData(headers, dataRows);
+                    applyUploadedData(converted, file.name);
+                } catch (err) {
+                    console.error('엑셀 파싱 오류:', err);
+                    showToast('엑셀 파일 파싱 실패: ' + err.message, 'error');
+                }
+            };
+            reader.readAsArrayBuffer(file);
+        }
+
+        // 스크립트 동적 로드
+        function loadScript(src) {
+            return new Promise((resolve, reject) => {
+                const script = document.createElement('script');
+                script.src = src;
+                script.onload = resolve;
+                script.onerror = reject;
+                document.head.appendChild(script);
+            });
+        }
+
+        // ── 업로드된 데이터 변환 (다양한 헤더 형식 대응) ──
+        function convertUploadedData(headers, rows) {
+            // 빈 헤더 행 건너뛰기 (정보몽땅 엑셀은 1행이 비어있고 2행이 진짜 헤더)
+            if (headers.every(h => !h || !h.trim())) {
+                if (rows.length > 0) {
+                    headers = rows[0].map(h => String(h || '').trim());
+                    rows = rows.slice(1);
+                }
+            }
+
+            // 헤더 매핑 (정비사업 정보몽땅 엑셀 형식 + 사용자 커스텀)
+            const headerMap = {};
+            headers.forEach((h, i) => {
+                const lower = h.replace(/\s/g, '');
+                // 사업장명 (정확히 매칭)
+                if (lower === '사업장명' || lower === '사업명' || lower === '구역명') headerMap.name = i;
+                // 소재지/주소/대표지번
+                if (lower === '소재지' || lower === '주소' || lower === '대표지번' || lower === '위치') headerMap.location = i;
+                // 자치구 (정확히 "자치구"만)
+                if (lower === '자치구') headerMap.gu = i;
+                // 사업구분/유형 (정확히 매칭)
+                if (lower === '사업구분' || lower === '사업유형') headerMap.type = i;
+                // 진행단계
+                if (lower === '진행단계' || lower === '사업진행단계') headerMap.status = i;
+                // 운영단계
+                if (lower === '운영단계') headerMap.operationStage = i;
+                // 운영구분
+                if (lower === '운영구분') headerMap.operationStatus = i;
+                // 조합원
+                if (lower.includes('조합원')) headerMap.members = i;
+                // 토지등소유자
+                if (lower.includes('토지등소유자') || lower.includes('소유자수')) headerMap.landOwners = i;
+                // 면적
+                if (lower.includes('면적')) headerMap.area = i;
+                // 세대수
+                if (lower.includes('세대') || lower.includes('건립세대')) headerMap.households = i;
+                // 비고/메모
+                if (lower === '비고' || lower === '메모') headerMap.note = i;
+                // 번호
+                if (lower === '번호' || lower === 'no') headerMap.no = i;
+            });
+
+            // 사업장명이 없으면 자동 탐색
+            if (headerMap.name === undefined) {
+                // "사업장" 포함하는 헤더 찾기
+                const idx = headers.findIndex(h => h.includes('사업장') || h.includes('사업명'));
+                headerMap.name = idx >= 0 ? idx : 0;
+            }
+
+            console.log('헤더 매핑 결과:', headerMap);
+            console.log('헤더:', headers);
+
+            return rows.filter(r => {
+                if (!r || r.length === 0) return false;
+                const nameVal = r[headerMap.name];
+                return nameVal && String(nameVal).trim() && String(nameVal).trim() !== '';
+            }).map(r => {
+                const gu = headerMap.gu !== undefined ? String(r[headerMap.gu] || '').trim() : '';
+                const rawLocation = headerMap.location !== undefined ? String(r[headerMap.location] || '').trim() : '';
+                
+                // 주소 조합: "자치구" + "대표지번" → "서울특별시 강남구 개포동 138"
+                let fullLocation = '';
+                if (gu && rawLocation) {
+                    if (rawLocation.includes('서울') || rawLocation.includes(gu)) {
+                        fullLocation = rawLocation;
+                    } else {
+                        fullLocation = `서울특별시 ${gu} ${rawLocation}`;
+                    }
+                } else if (gu) {
+                    fullLocation = `서울특별시 ${gu}`;
+                } else {
+                    fullLocation = rawLocation;
+                }
+
+                const typeName = headerMap.type !== undefined ? String(r[headerMap.type] || '') : '';
+                const statusName = headerMap.status !== undefined ? String(r[headerMap.status] || '') : '';
+                const projectName = String(r[headerMap.name] || '').trim();
+                
+                return {
+                    name: projectName,
+                    location: fullLocation,
+                    type: typeName ? classifyProjectType(typeName) : classifyProjectType(projectName),
+                    status: statusName ? mapSeoulStatus(statusName) : '기타',
+                    members: headerMap.members !== undefined ? parseInt(String(r[headerMap.members]).replace(/[^0-9]/g, '')) || 0 : 0,
+                    landOwners: headerMap.landOwners !== undefined ? parseInt(String(r[headerMap.landOwners]).replace(/[^0-9]/g, '')) || 0 : 0,
+                    area: headerMap.area !== undefined ? parseFloat(String(r[headerMap.area]).replace(/[^0-9.]/g, '')) || 0 : 0,
+                    households: headerMap.households !== undefined ? parseInt(String(r[headerMap.households]).replace(/[^0-9]/g, '')) || 0 : 0,
+                    note: (headerMap.note !== undefined ? String(r[headerMap.note] || '') : '') +
+                          (headerMap.operationStatus !== undefined ? ` [${String(r[headerMap.operationStatus] || '')}]` : '') +
+                          (headerMap.operationStage !== undefined ? ` [${String(r[headerMap.operationStage] || '')}]` : ''),
+                    source: 'file_upload'
+                };
+            }).filter(p => p.name);
+        }
+
+        // ── 업로드 데이터 적용 ──
+        function applyUploadedData(data, fileName) {
+            if (data.length === 0) {
+                showToast('유효한 데이터가 없습니다. 헤더 형식을 확인해주세요.', 'error');
+                return;
+            }
+
+            // 기존 파일 업로드 데이터 교체
+            projects = projects.filter(p => p.source !== 'file_upload' && p.source !== 'seoul_api');
+            projects = [...projects, ...data];
+            
+            localStorage.setItem('allProjects', JSON.stringify(projects));
+            populateFilters();
+            renderDashboard();
+            renderList();
+
+            showToast(`"${fileName}" 로드 완료! ${data.length}개 사업장 추가`);
+            document.getElementById('seoulApiBtn').textContent = `🏛️ 데이터 (${data.length}건)`;
+        }
+
+        // ── 정보몽땅 엑셀 다운로드 안내 ──
+        function openInfoMongttang() {
+            window.open('https://cleanup.seoul.go.kr/cleanup/bsnssttus/lscrMainIndx.do', '_blank');
+        }
+
+        // ── 사업유형 분류 ──
+        function classifyProjectType(name) {
+            if (name.includes('재건축')) return '재건축';
+            if (name.includes('재개발')) return '재개발';
+            if (name.includes('도시환경') || name.includes('도시정비형')) return '도시환경';
+            if (name.includes('가로주택')) return '가로주택';
+            if (name.includes('소규모')) return '소규모재건축';
+            if (name.includes('리모델링')) return '리모델링';
+            return '재개발';
+        }
+
+        // ── 진행단계 매핑 ──
+        function mapSeoulStatus(status) {
+            if (!status || !status.trim()) return '기타';
+            const s = status.trim();
+            // 정보몽땅 원본 그대로 매핑 (띄어쓰기 통일)
+            if (s === '안전진단') return '안전진단';
+            if (s.includes('정비계획') && s.includes('수립')) return '정비계획수립';
+            if (s.includes('재정비촉진') && s.includes('수립')) return '정비계획수립';
+            if (s === '정비구역지정' || s.includes('구역지정')) return '정비구역지정';
+            if (s === '추진위원회승인' || s === '추진위구성' || s.includes('추진위')) return '추진위원회승인';
+            if (s === '조합창립총회' || s === '조합규약작성' || s === '조합원 모집신고') return '조합설립인가';
+            if (s === '조합설립인가' || s.includes('조합설립')) return '조합설립인가';
+            if (s.includes('주민대표회의')) return '주민대표회의구성';
+            if (s === '사업시행인가' || s === '사업계획승인' || s.includes('사업시행')) return '사업시행인가';
+            if (s.includes('지구단위계획') || s.includes('건축심의') || s.includes('교통심의')) return '사업시행인가';
+            if (s === '관리처분인가' || s.includes('관리처분')) return '관리처분인가';
+            if (s === '철거' || s === '철거 및 착공') return '철거';
+            if (s === '착공') return '착공';
+            if (s === '분양') return '분양';
+            if (s === '준공인가' || s.includes('준공')) return '준공인가';
+            if (s === '이전고시') return '이전고시';
+            if (s.includes('조합해산') || s.includes('해산')) return '조합해산';
+            if (s.includes('조합청산') || s.includes('청산')) return '조합청산';
+            // 위 기준에 포섭되지 않으면 원본 텍스트 그대로
+            return s;
+        }
+
+        // ── 기존 데이터와 병합 (기존 loadSeoulAPI 호환) ──
+        function loadSeoulAPI() {
+            // 파일 업로드 트리거
+            document.getElementById('fileUploadInput').click();
+        }
+
+        function mergeWithExisting(newData) {
+            projects = projects.filter(p => p.source !== 'seoul_api' && p.source !== 'file_upload');
+            projects = [...projects, ...newData];
+
+            localStorage.setItem('allProjects', JSON.stringify(projects));
+            populateFilters();
+            renderDashboard();
+            renderList();
+        }
+
+        // ═══════════════════════════════════════════
+        // 뉴스 검색 기능
+        // ═══════════════════════════════════════════
+        
+        // 상세 모달 열 때 자동으로 뉴스 검색
+        const originalOpenDetail = openDetail;
+        // openDetail을 오버라이드하여 뉴스 검색 추가
+        function openDetailWithNews(index) {
+            openDetail(index);
+            
+            // 뉴스 검색 실행
+            const p = projects[index];
+            const searchName = extractSearchKeyword(p.name);
+            searchNews(searchName, p.location);
+        }
+
+        // 사업장명에서 검색용 키워드 추출
+        function extractSearchKeyword(name) {
+            // "XX구역 재개발정비사업" → "XX구역 재개발"
+            // "XX아파트 재건축정비사업" → "XX아파트 재건축"
+            return name
+                .replace('정비사업', '')
+                .replace('주택', '')
+                .trim();
+        }
+
+        // 뉴스 검색 (네이버 뉴스 RSS 활용)
+        async function searchNews(keyword, location) {
+            const newsDiv = document.getElementById('newsSection');
+            
+            try {
+                // 구역명에서 핵심 키워드 추출
+                const gu = (location.match(/서울특별시\s+(\S+구)/) || ['',''])[1];
+                const shortKeyword = keyword.split(' ')[0]; // 첫 단어 (구역명/아파트명)
+                
+                // Google News RSS를 통한 검색 (CORS-friendly)
+                const query = encodeURIComponent(`${shortKeyword} 정비사업`);
+                const rssUrl = `https://news.google.com/rss/search?q=${query}&hl=ko&gl=KR&ceid=KR:ko`;
+                
+                // CORS 프록시 없이 접근 시도
+                let articles = [];
+                
+                try {
+                    const response = await fetch(rssUrl);
+                    if (response.ok) {
+                        const text = await response.text();
+                        articles = parseRSS(text);
+                    }
+                } catch (e) {
+                    // CORS 차단 시 대안: 검색 링크 제공
+                    console.log('RSS 직접 접근 불가, 검색 링크 제공');
+                }
+
+                // 뉴스 결과 표시
+                if (articles.length > 0) {
+                    newsDiv.innerHTML = articles.slice(0, 5).map(a => `
+                        <a href="${a.link}" target="_blank" style="display:block; padding:12px; background:var(--bg-card); border:1px solid var(--border); border-radius:8px; margin-bottom:8px; text-decoration:none; color:var(--text-primary); transition:all 0.2s;">
+                            <div style="font-size:0.88rem; font-weight:600; line-height:1.5; margin-bottom:4px;">${a.title}</div>
+                            <div style="font-size:0.72rem; color:var(--text-muted);">${a.source} · ${a.date}</div>
+                        </a>
+                    `).join('') + `
+                        <div style="text-align:center; margin-top:10px;">
+                            <a href="https://www.google.com/search?q=${query}+뉴스&tbm=nws" target="_blank" 
+                               style="color:var(--accent-cyan); font-size:0.82rem; text-decoration:none;">
+                                더 많은 뉴스 보기 →
+                            </a>
+                        </div>`;
+                } else {
+                    // 직접 검색 링크 제공
+                    newsDiv.innerHTML = `
+                        <div style="display:grid; gap:8px;">
+                            <a href="https://search.naver.com/search.naver?where=news&query=${encodeURIComponent(shortKeyword + ' 재개발')}" 
+                               target="_blank" 
+                               style="display:flex; align-items:center; gap:10px; padding:14px; background:var(--bg-card); border:1px solid var(--border); border-radius:8px; text-decoration:none; color:var(--text-primary); transition:border-color 0.2s;"
+                               onmouseover="this.style.borderColor='var(--accent-blue)'" onmouseout="this.style.borderColor='var(--border)'">
+                                <span style="font-size:1.2rem;">🟢</span>
+                                <div>
+                                    <div style="font-size:0.88rem; font-weight:600;">네이버 뉴스 검색</div>
+                                    <div style="font-size:0.72rem; color:var(--text-muted);">"${shortKeyword} 재개발" 관련 최신 기사</div>
+                                </div>
+                            </a>
+                            <a href="https://www.google.com/search?q=${encodeURIComponent(shortKeyword + ' 정비사업')}&tbm=nws" 
+                               target="_blank"
+                               style="display:flex; align-items:center; gap:10px; padding:14px; background:var(--bg-card); border:1px solid var(--border); border-radius:8px; text-decoration:none; color:var(--text-primary); transition:border-color 0.2s;"
+                               onmouseover="this.style.borderColor='var(--accent-blue)'" onmouseout="this.style.borderColor='var(--border)'">
+                                <span style="font-size:1.2rem;">🔵</span>
+                                <div>
+                                    <div style="font-size:0.88rem; font-weight:600;">Google 뉴스 검색</div>
+                                    <div style="font-size:0.72rem; color:var(--text-muted);">"${shortKeyword} 정비사업" 관련 최신 기사</div>
+                                </div>
+                            </a>
+                            <a href="https://www.reb.or.kr" target="_blank"
+                               style="display:flex; align-items:center; gap:10px; padding:14px; background:var(--bg-card); border:1px solid var(--border); border-radius:8px; text-decoration:none; color:var(--text-primary); transition:border-color 0.2s;"
+                               onmouseover="this.style.borderColor='var(--accent-blue)'" onmouseout="this.style.borderColor='var(--border)'">
+                                <span style="font-size:1.2rem;">🏠</span>
+                                <div>
+                                    <div style="font-size:0.88rem; font-weight:600;">한국부동산원</div>
+                                    <div style="font-size:0.72rem; color:var(--text-muted);">정비사업 관련 공시·통계 정보</div>
+                                </div>
+                            </a>
+                            ${gu ? `
+                            <a href="https://cleanup.seoul.go.kr" target="_blank"
+                               style="display:flex; align-items:center; gap:10px; padding:14px; background:var(--bg-card); border:1px solid var(--border); border-radius:8px; text-decoration:none; color:var(--text-primary); transition:border-color 0.2s;"
+                               onmouseover="this.style.borderColor='var(--accent-blue)'" onmouseout="this.style.borderColor='var(--border)'">
+                                <span style="font-size:1.2rem;">📋</span>
+                                <div>
+                                    <div style="font-size:0.88rem; font-weight:600;">서울시 정보몽땅</div>
+                                    <div style="font-size:0.72rem; color:var(--text-muted);">${gu} 정비사업 상세 정보·공시</div>
+                                </div>
+                            </a>` : ''}
+                        </div>`;
+                }
+            } catch (err) {
+                console.error('뉴스 검색 오류:', err);
+                newsDiv.innerHTML = `<p style="color:var(--text-muted); font-size:0.85rem;">뉴스 검색에 실패했습니다.</p>`;
+            }
+        }
+
+        // RSS XML 파싱
+        function parseRSS(xml) {
+            const parser = new DOMParser();
+            const doc = parser.parseFromString(xml, 'text/xml');
+            const items = doc.querySelectorAll('item');
+            
+            return Array.from(items).map(item => ({
+                title: (item.querySelector('title')?.textContent || '').replace(/<[^>]*>/g, ''),
+                link: item.querySelector('link')?.textContent || '',
+                date: formatDate(item.querySelector('pubDate')?.textContent || ''),
+                source: item.querySelector('source')?.textContent || '',
+            }));
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '';
+            try {
+                const d = new Date(dateStr);
+                return `${d.getFullYear()}.${d.getMonth()+1}.${d.getDate()}`;
+            } catch { return dateStr; }
+        }
+
+        // 외부 뉴스 검색 (버튼 클릭용)
+        function searchNewsExternal(name, gu) {
+            const keyword = name.split(' ')[0];
+            window.open(`https://search.naver.com/search.naver?where=news&query=${encodeURIComponent(keyword + ' 정비사업')}`, '_blank');
+        }
+        function closeModal(id) {
+            document.getElementById(id).classList.remove('open');
+        }
+
+        function showToast(msg, type = 'success') {
+            const toast = document.createElement('div');
+            toast.className = `toast toast-${type}`;
+            toast.textContent = msg;
+            document.body.appendChild(toast);
+            setTimeout(() => toast.remove(), 3000);
+        }
+
+        // ESC로 모달 닫기
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                closeModal('detailModal');
+                closeModal('adminModal');
+            }
+        });
+
+        // 모달 외부 클릭으로 닫기
+        document.querySelectorAll('.modal-overlay').forEach(overlay => {
+            overlay.addEventListener('click', (e) => {
+                if (e.target === overlay) overlay.classList.remove('open');
+            });
+        });
+
+        // ═══════════════════════════════════════════
+        // 로컬 저장 데이터 복원 (수정된 데이터 포함)
+        // ═══════════════════════════════════════════
+        window.addEventListener('load', () => {
+            const allSaved = localStorage.getItem('allProjects');
+            if (allSaved) {
+                try {
+                    projects = JSON.parse(allSaved);
+                    populateFilters();
+                    renderDashboard();
+                    renderList();
+                    return;
+                } catch (e) {}
+            }
+            init();
+        });
+    </script>
+</body>
+</html>
