@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "korean-law": {
+      "command": "korean-law-mcp",
+      "args": ["--stdio"],
+      "env": {}
+    }
+  }
+}
