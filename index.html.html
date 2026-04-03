@@ -738,6 +738,7 @@
                 <div class="logo-text">정비사업 <span>리서처</span></div>
             </div>
             <div class="header-actions">
+                <button class="btn" onclick="openLawSearchModal()" style="color:var(--accent-violet);">⚖️ 법령 검색</button>
                 <button class="btn" onclick="toggleSettings()">⚙️ 데이터 연동</button>
                 <button class="btn" onclick="document.getElementById('fileUploadInput')?.click() || toggleSettings()" id="seoulApiBtn">📂 데이터 업로드</button>
                 <button class="btn btn-primary" onclick="openAdminModal()">+ 사업장 추가</button>
@@ -1324,9 +1325,21 @@
                     </div>
                 </div>
 
+                <!-- 관련 법령 섹션 -->
+                <div style="margin-top:20px;">
+                    <div class="detail-note-title" style="margin-bottom:12px;">⚖️ 관련 법령 검색</div>
+                    <div id="lawSection">
+                        <div style="text-align:center; padding:20px; color:var(--text-muted);">
+                            <div class="spinner" style="width:24px;height:24px;border-width:3px;margin:0 auto 10px;"></div>
+                            관련 법령을 검색하고 있습니다...
+                        </div>
+                    </div>
+                </div>
+
                 <div style="margin-top:20px; display:flex; gap:10px;">
                     <button class="btn" onclick="editProject(${index})" style="flex:1;">✏️ 수정</button>
                     <button class="btn" onclick="searchNewsExternal('${p.name.replace(/'/g, "\\'")}', '${(p.location.match(/서울특별시\s+(\S+구)/) || ['',''])[1]}')" style="flex:1;">🔍 네이버 뉴스 검색</button>
+                    <button class="btn" onclick="openLawSearch('${p.type.replace(/'/g, "\\'")}', '${p.status.replace(/'/g, "\\'")}')" style="flex:1;">⚖️ 법령 검색</button>
                 </div>
             `;
 
@@ -2028,11 +2041,14 @@
         // openDetail을 오버라이드하여 뉴스 검색 추가
         function openDetailWithNews(index) {
             openDetail(index);
-            
+
             // 뉴스 검색 실행
             const p = projects[index];
             const searchName = extractSearchKeyword(p.name);
             searchNews(searchName, p.location);
+
+            // 관련 법령 검색 실행
+            searchRelatedLaws(p.type, p.status);
         }
 
         // 사업장명에서 검색용 키워드 추출
@@ -2164,6 +2180,191 @@
             const keyword = name.split(' ')[0];
             window.open(`https://search.naver.com/search.naver?where=news&query=${encodeURIComponent(keyword + ' 정비사업')}`, '_blank');
         }
+        // ═══════════════════════════════════════════
+        // 국가법령정보센터 연동 (law.go.kr Open API)
+        // ═══════════════════════════════════════════
+
+        // 사업유형·진행단계별 관련 법령 매핑
+        const LAW_MAP = {
+            core: [
+                { name: '도시 및 주거환경정비법', id: '도시및주거환경정비법', desc: '정비사업의 기본법 (도정법)' },
+                { name: '도시 및 주거환경정비법 시행령', id: '도시및주거환경정비법시행령', desc: '도정법 시행령' },
+                { name: '도시 및 주거환경정비법 시행규칙', id: '도시및주거환경정비법시행규칙', desc: '도정법 시행규칙' },
+            ],
+            byType: {
+                '재개발': [
+                    { name: '도시재정비 촉진을 위한 특별법', id: '도시재정비촉진을위한특별법', desc: '도촉법 - 재정비촉진지구' },
+                    { name: '공익사업을 위한 토지 등의 취득 및 보상에 관한 법률', id: '공익사업을위한토지등의취득및보상에관한법률', desc: '토지보상법' },
+                ],
+                '재건축': [
+                    { name: '주택법', id: '주택법', desc: '주택 건설·공급 관련' },
+                    { name: '건축법', id: '건축법', desc: '건축물 안전·구조 기준' },
+                    { name: '시설물의 안전 및 유지관리에 관한 특별법', id: '시설물의안전및유지관리에관한특별법', desc: '안전진단 근거법' },
+                ],
+                '가로주택': [
+                    { name: '빈집 및 소규모주택 정비에 관한 특례법', id: '빈집및소규모주택정비에관한특례법', desc: '소규모정비 특례법' },
+                ],
+                '소규모재건축': [
+                    { name: '빈집 및 소규모주택 정비에 관한 특례법', id: '빈집및소규모주택정비에관한특례법', desc: '소규모정비 특례법' },
+                ],
+            },
+            byStatus: {
+                '안전진단': [
+                    { name: '시설물의 안전 및 유지관리에 관한 특별법', id: '시설물의안전및유지관리에관한특별법', desc: '안전진단 기준' },
+                ],
+                '관리처분인가': [
+                    { name: '공익사업을 위한 토지 등의 취득 및 보상에 관한 법률', id: '공익사업을위한토지등의취득및보상에관한법률', desc: '손실보상 기준' },
+                    { name: '감정평가 및 감정평가사에 관한 법률', id: '감정평가및감정평가사에관한법률', desc: '감정평가 기준' },
+                ],
+                '사업시행인가': [
+                    { name: '국토의 계획 및 이용에 관한 법률', id: '국토의계획및이용에관한법률', desc: '도시계획 관련' },
+                    { name: '환경영향평가법', id: '환경영향평가법', desc: '환경영향평가 기준' },
+                ],
+                '분양': [
+                    { name: '주택법', id: '주택법', desc: '분양·공급 기준' },
+                    { name: '주택공급에 관한 규칙', id: '주택공급에관한규칙', desc: '분양 자격·순위 기준' },
+                ],
+                '철거': [
+                    { name: '공익사업을 위한 토지 등의 취득 및 보상에 관한 법률', id: '공익사업을위한토지등의취득및보상에관한법률', desc: '이주대책·보상' },
+                ],
+            },
+            common: [
+                { name: '민법', id: '민법', desc: '재산권·계약 관련 일반법' },
+                { name: '행정소송법', id: '행정소송법', desc: '행정처분 불복·소송' },
+            ]
+        };
+
+        // 사업유형·진행단계에 맞는 법령 목록 구성
+        function getRelatedLaws(type, status) {
+            const laws = [...LAW_MAP.core];
+            const seen = new Set(laws.map(l => l.id));
+
+            const addUnique = (list) => {
+                if (!list) return;
+                list.forEach(l => {
+                    if (!seen.has(l.id)) {
+                        seen.add(l.id);
+                        laws.push(l);
+                    }
+                });
+            };
+
+            addUnique(LAW_MAP.byType[type]);
+            addUnique(LAW_MAP.byStatus[status]);
+            addUnique(LAW_MAP.common);
+            return laws;
+        }
+
+        // 관련 법령 검색 및 표시
+        async function searchRelatedLaws(type, status) {
+            const lawDiv = document.getElementById('lawSection');
+            if (!lawDiv) return;
+
+            const laws = getRelatedLaws(type, status);
+
+            // 국가법령정보센터 API로 법령 상세 조회 시도
+            let enrichedLaws = [];
+            try {
+                const fetchPromises = laws.slice(0, 6).map(async (law) => {
+                    try {
+                        const apiUrl = `https://www.law.go.kr/DRF/lawSearch.do?OC=test&target=law&type=XML&display=1&query=${encodeURIComponent(law.id)}`;
+                        // CORS 프록시를 통한 접근 시도
+                        const proxyUrls = [
+                            `https://api.allorigins.win/raw?url=${encodeURIComponent(apiUrl)}`,
+                        ];
+                        for (const url of proxyUrls) {
+                            try {
+                                const res = await fetch(url, { signal: AbortSignal.timeout(8000) });
+                                if (res.ok) {
+                                    const text = await res.text();
+                                    const parser = new DOMParser();
+                                    const xml = parser.parseFromString(text, 'text/xml');
+                                    const lawName = xml.querySelector('법령명한글')?.textContent || law.name;
+                                    const lawId = xml.querySelector('법령일련번호')?.textContent || '';
+                                    const lawMST = xml.querySelector('법령ID')?.textContent || '';
+                                    const enfDate = xml.querySelector('시행일자')?.textContent || '';
+                                    const formattedDate = enfDate ? `${enfDate.slice(0,4)}.${enfDate.slice(4,6)}.${enfDate.slice(6,8)}` : '';
+                                    return {
+                                        ...law,
+                                        name: lawName,
+                                        lawMST,
+                                        enfDate: formattedDate,
+                                        link: lawMST
+                                            ? `https://www.law.go.kr/법령/${encodeURIComponent(lawName)}`
+                                            : `https://www.law.go.kr/lsSc.do?query=${encodeURIComponent(law.id)}`,
+                                        fetched: true
+                                    };
+                                }
+                            } catch (e) { /* try next proxy */ }
+                        }
+                        return { ...law, fetched: false };
+                    } catch (e) {
+                        return { ...law, fetched: false };
+                    }
+                });
+
+                enrichedLaws = await Promise.all(fetchPromises);
+            } catch (e) {
+                enrichedLaws = laws.slice(0, 6).map(l => ({ ...l, fetched: false }));
+            }
+
+            // 남은 법령도 추가 (API 호출 없이)
+            if (laws.length > 6) {
+                enrichedLaws = [...enrichedLaws, ...laws.slice(6).map(l => ({ ...l, fetched: false }))];
+            }
+
+            // 결과 렌더링
+            lawDiv.innerHTML = `
+                <div style="display:grid; gap:8px;">
+                    ${enrichedLaws.map(l => {
+                        const link = l.link || `https://www.law.go.kr/lsSc.do?query=${encodeURIComponent(l.id)}`;
+                        return `
+                        <a href="${link}" target="_blank"
+                           style="display:flex; align-items:center; gap:12px; padding:14px; background:var(--bg-card); border:1px solid var(--border); border-radius:8px; text-decoration:none; color:var(--text-primary); transition:border-color 0.2s;"
+                           onmouseover="this.style.borderColor='var(--accent-violet)'" onmouseout="this.style.borderColor='var(--border)'">
+                            <span style="font-size:1.2rem;">⚖️</span>
+                            <div style="flex:1; min-width:0;">
+                                <div style="font-size:0.88rem; font-weight:600; line-height:1.4;">${l.name}</div>
+                                <div style="font-size:0.72rem; color:var(--text-muted); margin-top:2px;">
+                                    ${l.desc}${l.enfDate ? ` · 시행 ${l.enfDate}` : ''}
+                                </div>
+                            </div>
+                            <span style="font-size:0.7rem; color:var(--accent-violet); white-space:nowrap;">법령 보기 →</span>
+                        </a>`;
+                    }).join('')}
+                </div>
+                <div style="margin-top:12px; display:flex; gap:8px;">
+                    <a href="https://www.law.go.kr/lsSc.do?query=${encodeURIComponent('정비사업')}" target="_blank"
+                       class="btn" style="flex:1; text-align:center; text-decoration:none; font-size:0.82rem; color:var(--accent-violet);">
+                        🔍 국가법령정보센터에서 더 검색
+                    </a>
+                    <a href="https://www.law.go.kr/판례목록?query=${encodeURIComponent('정비사업')}" target="_blank"
+                       class="btn" style="flex:1; text-align:center; text-decoration:none; font-size:0.82rem; color:var(--accent-cyan);">
+                        📚 관련 판례 검색
+                    </a>
+                </div>
+            `;
+        }
+
+        // 법령 검색 외부 링크 (버튼 클릭용)
+        function openLawSearch(type, status) {
+            let keyword = '정비사업';
+            if (type === '재건축') keyword = '재건축';
+            else if (type === '재개발') keyword = '재개발';
+            else if (type === '가로주택') keyword = '소규모주택 정비';
+            window.open(`https://www.law.go.kr/lsSc.do?query=${encodeURIComponent(keyword)}`, '_blank');
+        }
+
+        // ═══════════════════════════════════════════
+        // 법령 검색 모달 (헤더 버튼용)
+        // ═══════════════════════════════════════════
+        function openLawSearchModal() {
+            const keyword = prompt('검색할 법령명 또는 키워드를 입력하세요:', '도시및주거환경정비법');
+            if (keyword && keyword.trim()) {
+                window.open(`https://www.law.go.kr/lsSc.do?query=${encodeURIComponent(keyword.trim())}`, '_blank');
+            }
+        }
+
         function closeModal(id) {
             document.getElementById(id).classList.remove('open');
         }
