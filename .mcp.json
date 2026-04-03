@@ -1,0 +1,9 @@
+{
+  "mcpServers": {
+    "korean-law": {
+      "command": "npx",
+      "args": ["korean-law-mcp"],
+      "env": {}
+    }
+  }
+}
