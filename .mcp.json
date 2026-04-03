@@ -1,9 +1,10 @@
 {
   "mcpServers": {
     "korean-law": {
-      "command": "python3",
-      "args": ["mcp-server/server.py"],
-      "description": "한국 법령 검색 MCP 서버 - 법제처 국가법령정보센터 Open API"
+      "command": "korean-law-mcp",
+      "env": {
+        "LAW_OC": "test1"
+      }
     }
   }
 }
